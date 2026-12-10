@@ -5,29 +5,22 @@
 <p align="center"><b>Find a competition. Build the right team.</b></p>
 
 <p align="center">
-  <a href="https://radar-lomba.vercel.app"><b>Open the live demo →</b></a><br>
-  <sub>Best on a phone or a phone-width browser window</sub><br>
-  <a href="https://www.figma.com/design/cJ4ZGLeSTDp19JRq9N5zsO/Radar-Lomba">Figma design</a> ·
-  <a href="https://drive.google.com/drive/folders/1olNnSuS73aCRc0L9yqq_LYDPKjcMsUJD">Evidence folder</a>
+  <a href="#run-it-locally"><b>Run it locally →</b></a> ·
+  <a href="https://www.figma.com/design/cJ4ZGLeSTDp19JRq9N5zsO/Radar-Lomba">Figma design</a><br>
+  <sub>Best on a phone or a phone-width browser window</sub>
 </p>
 
 <p align="center">
   <img src="docs/screenshots/overview.png" alt="Radar Lomba screens: welcome, competitions, competition detail, find teammates, invite detail, team page">
 </p>
 
-<p align="center"><sub>Screens from the live prototype. Competitions are real (from a verified list); people and teams are demo data.</sub></p>
+<p align="center"><sub>Screens from the prototype. Competitions are real (from a verified list); people and teams are demo data.</sub></p>
 
 Radar Lomba helps undergraduates at one pilot campus (UIN Sunan Gunung Djati Bandung) form teams for a specific competition. A student opens a competition, creates a team with the roles it still needs, sees matching students with clear reasons, sends invites, and the team forms when people accept. Matching is plain rules (roles, commitment hours, goal). There is no AI in the product.
 
-Built by team **Xplover** for **STACK 2026**, Case 1: Smarter Campus and Learning.
+Designed and built by **Mohammad Fahriza Pratama** ([@fahrizapcode](https://github.com/fahrizapcode)).
 
-| Member | Role |
-| --- | --- |
-| Mohammad Fahriza Pratama | Team Lead, Frontend & UI/UX Designer |
-| Muhammad Irsyad Mustaqim | Backend & DevOps Engineer |
-| Syahrul Adriansyah | Field Research & Community Relations |
-
-> **Status: semifinal prototype.** This repository is the **frontend only**. It lists 29 real competitions and runs on demo people and teams stored in the browser (`localStorage`), so the whole flow can be clicked through without a backend. Real sign-in and a database (Supabase) are planned for the Final Round. See [Complete vs not yet](#complete-vs-not-yet).
+> **Status: working prototype.** This repository is the **frontend only**. It lists 29 real competitions and runs on demo people and teams stored in the browser (`localStorage`), so the whole flow can be clicked through without a backend. Real sign-in and a database (Supabase) are next on the roadmap. See [Complete vs not yet](#complete-vs-not-yet).
 
 ## At a glance
 
@@ -38,13 +31,12 @@ Built by team **Xplover** for **STACK 2026**, Case 1: Smarter Campus and Learnin
 | **Users** | Undergraduates from any faculty at UIN SGD Bandung (pilot campus). |
 | **Matching** | Roles 60%, commitment hours 20%, goal 20%. Shown as a checklist of reasons, never as a score. |
 | **Research** | 5 student interviews, a chat poll of 12 students, and a prototype test with 16 students from 7 study programmes (28 Nov 2026); 13 of 16 said they would use it. |
-| **Stack** | Next.js 15, React 19, Tailwind CSS 4, TypeScript. Deployed on Vercel. |
+| **Stack** | Next.js 15, React 19, Tailwind CSS 4, TypeScript. Ready to deploy on Vercel. |
 | **Design** | All screens in [Figma](https://www.figma.com/design/cJ4ZGLeSTDp19JRq9N5zsO/Radar-Lomba). |
-| **Evidence** | Interview recordings and transcripts, poll, form export, test feedback and competition data (names and phone numbers removed): [evidence folder](https://drive.google.com/drive/folders/1olNnSuS73aCRc0L9yqq_LYDPKjcMsUJD). |
 
 ## Try it in 2 minutes
 
-Open **https://radar-lomba.vercel.app** on your phone.
+[Run it locally](#run-it-locally), then open it in a phone-width browser window.
 
 1. **Create my profile.** Email and password (demo: nothing is verified), an avatar, your roles, campus, major, entry year, commitment hours per week, goal and WhatsApp. Or tap **I already have an account** to use the ready-made demo account (Asep A.).
 2. **Browse competitions.** Search or filter by category. Each card shows the days left, team size, rewards and how many teams are looking for people.
@@ -90,11 +82,11 @@ Open **https://radar-lomba.vercel.app** on your phone.
 - Full CRUD: add an official competition (`/admin/new`), open one to see its details and teams, edit any competition, hide or show it to students, and delete it (its teams are deleted too, after a confirmation).
 - Admins cannot open student pages and students cannot open `/admin`.
 
-## What we changed after the user test
+## What changed after the user test
 
-We tested the live prototype with 16 students on 28 Nov 2026 and shipped these changes the next day:
+The prototype was tested with 16 students on 28 Nov 2026, and these changes shipped the next day:
 
-| What testers told us | What we changed |
+| What testers said | What changed |
 | --- | --- |
 | No guidance when creating a team | Create a team from the centre **+** button, in 3 labelled steps that start with picking the competition |
 | Asked for a WhatsApp link too early | The group link is optional (WhatsApp, Telegram or Discord) and can be added later |
@@ -102,7 +94,7 @@ We tested the live prototype with 16 students on 28 Nov 2026 and shipped these c
 | Hard to see the status of an invite | Every invite and join request has its own page with a clear status |
 | Need non-tech categories and roles | 9 categories and 20 roles, including Islamic studies, Law & policy and Education |
 
-**Planned for the Final Round:** real sign-in and database (Supabase), a simple team chat inside the app, and a Bahasa Indonesia option.
+**Roadmap:** real sign-in and database (Supabase), a simple team chat inside the app, and a Bahasa Indonesia option.
 
 ## Rules the app enforces
 
@@ -145,7 +137,7 @@ npm run build   # production build
 npm run lint    # type check (tsc --noEmit)
 ```
 
-No environment variables are needed; `.env.example` lists the Supabase keys for later. Vercel deploys `main` automatically. A fresh deploy only needs **Add New → Project** with the default Next.js settings.
+No environment variables are needed; `.env.example` lists the Supabase keys for later. To deploy, import this repository in Vercel (**Add New → Project**) with the default Next.js settings; it then deploys `main` automatically.
 
 ## Project structure
 
@@ -195,5 +187,5 @@ Replace the actions in `src/lib/store.tsx` (`createProfile`, `createRequest`, `s
 
 - Next.js, React and Tailwind CSS (MIT licence). Font: Urbanist (Google Fonts, SIL Open Font Licence).
 - Avatars, team images and illustrations were made for this project.
-- **AI disclosure:** the product itself uses no AI. We used an AI assistant, Claude (Anthropic), as a coding assistant for the prototype code and design, and to help tidy notes and edit English text. The open Whisper model made first-draft interview transcripts. All research, interviews, user tests, product decisions and numbers come from our team, and we reviewed, tested and corrected all AI-assisted output.
-- Google Forms (user test survey); competition details come from organisers' public announcements, checked by our team on 26 Nov 2026.
+- **AI disclosure:** the product itself uses no AI. Claude (Anthropic) was used as a coding assistant for the prototype code and design, and to help tidy notes and edit English text. The open Whisper model made first-draft interview transcripts. All AI-assisted output was reviewed, tested and corrected by hand.
+- Google Forms (user test survey); competition details come from organisers' public announcements, checked by hand on 26 Nov 2026.
