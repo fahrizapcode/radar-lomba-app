@@ -6,7 +6,7 @@ import { daysLeft, isPast, useStore } from "@/lib/store";
 import { activeTeamsOf, freeHours, joinBlocker, teamsOf, usedHours } from "@/lib/matching";
 import { GOAL_LABEL } from "@/lib/types";
 import { BottomNav } from "@/components/BottomNav";
-import { DemoTag, SectionTitle, TeamIcon } from "@/components/ui";
+import { SectionTitle, TeamIcon } from "@/components/ui";
 import { IconClose, IconSearch } from "@/components/Icons";
 
 export default function MyTeams() {
@@ -66,7 +66,7 @@ export default function MyTeams() {
                   <TeamIcon id={r.icon_id} size={44} radius={14} alt={r.title} />
                   <div className="flex-1 flex flex-col gap-0.5 min-w-0">
                     <span className="font-semibold text-[15px]">
-                      {r.title} {owner?.is_demo && <DemoTag />}
+                      {r.title}
                     </span>
                     <span className="text-xs text-muted truncate">
                       {c.name} · {count}/{c.max_team_size} · goal: {GOAL_LABEL[r.goal]}

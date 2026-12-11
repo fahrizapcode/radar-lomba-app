@@ -1,5 +1,6 @@
-// Shapes mirror the Supabase tables planned in the build prompt,
-// so swapping the local demo store for Supabase later changes only lib/store.
+// App-side shapes. lib/store.tsx maps the Supabase tables onto them
+// (supabase/migrations): teams -> TeamRequest, team_members -> TeamMember,
+// requests -> Invitation, notices -> Notice.
 
 export type Goal = "just_experience" | "finalist" | "win";
 
@@ -44,13 +45,13 @@ export type Profile = {
   bio: string;
   commitment_hours_per_week: number;
   commitment_goal: Goal;
+  // Contacts come from profile_contacts. RLS returns them only for yourself
+  // and your teammates; for everyone else they are empty.
   whatsapp: string; // required, digits as typed (08xx / +62xx)
   instagram?: string; // optional handle
   linkedin?: string; // optional username or profile URL
   data_consent: boolean;
-  is_demo: boolean;
-  email?: string;
-  password?: string; // demo only: kept in this browser to confirm account changes
+  email?: string; // only filled for the signed-in user
   portfolio?: PortfolioItem[];
   role?: "student" | "admin"; // admins only manage the competition list
 };
@@ -69,7 +70,7 @@ export type Competition = {
   rewards: string[]; // free-typed tags, e.g. "Prize pool Rp5 jt"
   student_added?: boolean; // added by a student, shown as "Added by a student"
   hidden?: boolean; // hidden by an admin
-  poster?: string; // small image as data URL (Supabase Storage later)
+  poster?: string; // public URL in the Supabase Storage "posters" bucket
   added_by?: string; // profile id of whoever added it
 };
 
@@ -88,7 +89,7 @@ export type TeamRequest = {
   group_link: string;
   status: RequestStatus;
   created_at: number;
-  kicked?: string[]; // profile ids removed by the owner, cannot re-request
+  kicked?: string[]; // profile ids removed by the owner, cannot re-request (team_kicks)
   questions?: string[]; // up to 3 owner questions, answered when someone joins
 };
 
@@ -113,8 +114,6 @@ export type Invitation = {
   created_at: number;
   dismissed_by?: string[]; // profile ids that cleared it from their inbox
   answers?: string[]; // answers to the team's questions, same order
-  // Demo only: when a demo profile should answer automatically.
-  auto_answer_at?: number;
 };
 
 export type Notice = {
@@ -126,8 +125,8 @@ export type Notice = {
   created_at: number;
 };
 
+/** Everything the signed-in user can see, loaded from Supabase (RLS decides what is in it). */
 export type DB = {
-  version: number;
   me: string | null;
   profiles: Profile[];
   competitions: Competition[];

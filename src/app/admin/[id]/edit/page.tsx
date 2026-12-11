@@ -20,8 +20,8 @@ export default function AdminEdit() {
       <CompetitionForm
         initial={c}
         submitLabel="Save changes"
-        onSubmit={(v) => {
-          const r = updateCompetition(c.id, v);
+        onSubmit={async (v) => {
+          const r = await updateCompetition(c.id, v);
           if (!r.ok) return r.error;
           showToast("Competition updated");
           router.replace(`/admin/${c.id}`);

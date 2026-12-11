@@ -32,7 +32,7 @@ export default function EditTeam() {
     if (!needed.length) return setError("Pick at least one role you need.", "roles");
     if (groupLink.trim() && !GROUP_LINK_RE.test(groupLink.trim())) return setError("Paste a WhatsApp, Telegram or Discord invite link (https://chat.whatsapp.com/..., https://t.me/..., https://discord.gg/...).", "group");
     clear();
-    if (await submit.run(() => updateRequest(r!.id, { title: title.trim(), icon_id: icon, needed_roles: needed, description: desc.trim(), group_link: groupLink.trim(), questions: cleanQuestions(questions) }))) {
+    if (await submit.run(() => updateRequest(r!.id, { title: title.trim(), icon_id: icon, needed_roles: needed, description: desc.trim(), group_link: groupLink.trim(), questions: cleanQuestions(questions) }), setError)) {
       showToast("Team updated");
       router.push(`/teams/${r!.id}`);
     }

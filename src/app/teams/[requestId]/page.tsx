@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { BottomNav } from "@/components/BottomNav";
 import { joinBlocker } from "@/lib/matching";
 import { groupLinkApp } from "@/lib/types";
-import { Avatar, BackButton, ConfirmModal, DemoTag, Gone, SectionTitle, TeamIcon } from "@/components/ui";
+import { Avatar, BackButton, ConfirmModal, Gone, SectionTitle, TeamIcon } from "@/components/ui";
 import { IconBack, IconChat, IconDiscord, IconExternal, IconPlus, IconSearch, IconTelegram, IconWhatsApp } from "@/components/Icons";
 
 const GROUP_APPS = {
@@ -144,7 +144,7 @@ export default function TeamPage() {
                   <div className="flex-1 flex flex-col gap-px min-w-0">
                     <span className="font-semibold text-sm">
                       {p.id === me.id ? "You" : p.full_name}
-                      {p.id === r.owner_id && " · Owner"} {p.is_demo && <DemoTag />}
+                      {p.id === r.owner_id && " · Owner"}
                     </span>
                     <span className="text-xs text-muted">
                       {m.roles.length ? m.roles.join(" + ") : "Member"} · {r.min_hours_per_week} h/week
@@ -190,9 +190,9 @@ export default function TeamPage() {
             (r.status === "open" ? (
               <button
                 type="button"
-                onClick={() => {
-                  setStatus(r.id, "closed");
-                  showToast("Team marked complete. No new requests.");
+                onClick={async () => {
+                  const res = await setStatus(r.id, "closed");
+                  showToast(res.ok ? "Team marked complete. No new requests." : res.error);
                 }}
                 className="flex-1 h-12 rounded-2xl bg-ink text-white font-semibold text-sm"
               >
@@ -201,10 +201,10 @@ export default function TeamPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   if (members.length >= c.max_team_size) return showToast("The team is at max size. Someone has to leave first.");
-                  setStatus(r.id, "open");
-                  showToast("Team reopened");
+                  const res = await setStatus(r.id, "open");
+                  showToast(res.ok ? "Team reopened" : res.error);
                 }}
                 className="flex-1 h-12 rounded-2xl bg-ink text-white font-semibold text-sm"
               >
@@ -240,8 +240,12 @@ export default function TeamPage() {
           confirmLabel="Leave"
           danger
           onCancel={() => setConfirmLeave(false)}
-          onConfirm={() => {
-            leaveTeam(r.id);
+          onConfirm={async () => {
+            const res = await leaveTeam(r.id);
+            if (!res.ok) {
+              setConfirmLeave(false);
+              return showToast(res.error);
+            }
             showToast(`You left ${r.title}`);
             router.push("/teams");
           }}
@@ -254,8 +258,8 @@ export default function TeamPage() {
           confirmLabel="Remove"
           danger
           onCancel={() => setKickId(null)}
-          onConfirm={() => {
-            const res = kickMember(r.id, kickId);
+          onConfirm={async () => {
+            const res = await kickMember(r.id, kickId);
             showToast(res.ok ? "Member removed" : res.error);
             setKickId(null);
           }}

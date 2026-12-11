@@ -56,10 +56,6 @@ export function CheckRow({ ok, text }: { ok: boolean; text: string }) {
   );
 }
 
-export function DemoTag({ light = false }: { light?: boolean }) {
-  return <span className={`text-[11px] font-medium rounded-md px-1.5 py-0.5 align-middle ${light ? "bg-card" : "bg-paper"}`}>Demo</span>;
-}
-
 export function Chip({ children, tone = "sand" }: { children: React.ReactNode; tone?: "sand" | "lime" | "white" | "ink" }) {
   const map = { sand: "bg-sand", lime: "bg-lime", white: "bg-card", ink: "bg-ink text-lime" };
   return <span className={`${map[tone]} rounded-lg px-2.5 py-1 text-xs`}>{children}</span>;
@@ -142,15 +138,24 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Drives PrimaryArrowButton through loading -> success.
- * `task` returns false to drop back to idle (e.g. the store rejected it).
+ * `task` may be async. It fails (back to idle) when it returns false or a
+ * store Result with ok: false; that Result's error goes to `onError`.
  */
 export function useSubmitState() {
   const [state, setState] = useState<SubmitState>("idle");
-  const run = useCallback(async (task: () => boolean | void) => {
+  const run = useCallback(async (task: () => unknown, onError?: (message: string) => void) => {
     setState("loading");
-    await wait(450);
-    if (task() === false) {
+    let out: unknown;
+    try {
+      out = await task();
+    } catch (e) {
+      out = { ok: false, error: e instanceof Error ? e.message : "Something went wrong. Try again." };
+    }
+    const failed = out === false || (typeof out === "object" && out !== null && "ok" in out && (out as { ok: boolean }).ok === false);
+    if (failed) {
       setState("idle");
+      const msg = (out as { error?: string } | false) && (out as { error?: string }).error;
+      if (msg && onError) onError(msg);
       return false;
     }
     setState("success");

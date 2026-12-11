@@ -7,7 +7,7 @@ import { AnswersForm, AnswersList } from "@/components/TeamQuestions";
 import { daysLeft, useStore } from "@/lib/store";
 import { explain, freeHours } from "@/lib/matching";
 import { GOAL_OPTIONS, type Invitation } from "@/lib/types";
-import { Avatar, BackButton, CheckRow, Chip, DemoTag, Gone, TeamIcon } from "@/components/ui";
+import { Avatar, BackButton, CheckRow, Chip, Gone, TeamIcon } from "@/components/ui";
 import { IconClock } from "@/components/Icons";
 
 export default function InvitationDetail() {
@@ -39,10 +39,10 @@ export default function InvitationDetail() {
   const ownerReview = received && inv.type === "join";
   const days = daysLeft(c.registration_deadline, now);
 
-  function answer(accept: boolean) {
+  async function answer(accept: boolean) {
     const max = c!.max_team_size ?? 4;
     const willBeFull = members.length + 1 >= max;
-    const res = respond(inv!.id, accept, answers);
+    const res = await respond(inv!.id, accept, answers);
     if (!res.ok) return showToast(res.error);
     if (!accept) {
       showToast("Declined");
@@ -79,7 +79,7 @@ export default function InvitationDetail() {
             <Avatar id={student.avatar_id} size={52} radius={16} alt={student.full_name} />
             <div className="flex-1 flex flex-col min-w-0">
               <span className="text-base font-bold">
-                {student.full_name} {student.is_demo && <DemoTag />}
+                {student.full_name}
               </span>
               <span className="text-[13px] text-muted">
                 {student.major} · {student.entry_year}

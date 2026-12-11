@@ -24,8 +24,8 @@ export default function EditCompetition() {
       <CompetitionForm
         initial={c}
         submitLabel="Save changes"
-        onSubmit={(v) => {
-          const r = updateCompetition(c.id, v);
+        onSubmit={async (v) => {
+          const r = await updateCompetition(c.id, v);
           if (!r.ok) return r.error;
           showToast("Saved");
           router.replace(`/competitions/${c.id}`);
@@ -42,9 +42,13 @@ export default function EditCompetition() {
           confirmLabel={hasTeams ? "OK" : "Delete"}
           danger
           onCancel={() => setConfirmDel(false)}
-          onConfirm={() => {
+          onConfirm={async () => {
             if (!hasTeams) {
-              removeCompetition(c.id);
+              const res = await removeCompetition(c.id);
+              if (!res.ok) {
+                setConfirmDel(false);
+                return showToast(res.error);
+              }
               showToast("Competition deleted");
               router.replace("/competitions");
             } else setConfirmDel(false);

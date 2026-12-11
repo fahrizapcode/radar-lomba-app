@@ -15,7 +15,7 @@ const items = [
 export function BottomNav() {
   const path = usePathname();
   const { db, me, now } = useStore();
-  const pending = me ? visibleInvitations(db, now).filter((i) => i.to_id === me.id && i.status === "pending").length : 0;
+  const pending = me ? visibleInvitations(db).filter((i) => i.to_id === me.id && i.status === "pending").length : 0;
 
   function renderItem({ href, label, Icon }: (typeof items)[number]) {
     const active = path === href || path.startsWith(href + "/");

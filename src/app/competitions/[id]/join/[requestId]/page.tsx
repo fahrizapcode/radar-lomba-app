@@ -28,9 +28,9 @@ export default function JoinRequest() {
   const free = freeHours(db, me.id);
   const toggle = (role: string) => setRoles((cur) => (cur.includes(role) ? cur.filter((x) => x !== role) : [...cur, role]));
 
-  function submit() {
+  async function submit() {
     setError("");
-    const res = sendJoin(r!.id, roles, "", answers);
+    const res = await sendJoin(r!.id, roles, "", answers);
     if (!res.ok) return setError(res.error);
     showToast(`Request sent to ${r!.title}`);
     router.push("/inbox?tab=sent");

@@ -85,9 +85,9 @@ export default function AdminCompetition() {
         </Link>
         <button
           type="button"
-          onClick={() => {
-            setHidden(c.id, !c.hidden);
-            showToast(c.hidden ? "Visible to students again" : "Hidden from students");
+          onClick={async () => {
+            const res = await setHidden(c.id, !c.hidden);
+            showToast(!res.ok ? res.error : c.hidden ? "Visible to students again" : "Hidden from students");
           }}
           className="h-12 rounded-2xl bg-card font-semibold text-sm"
         >
@@ -105,8 +105,12 @@ export default function AdminCompetition() {
           body={teams.length ? `${teams.length} team${teams.length === 1 ? "" : "s"} for it will be deleted too, and their members lose them from My teams. This can't be undone.` : "Students won't see it any more. This can't be undone."}
           confirmLabel="Delete"
           onCancel={() => setConfirmDel(false)}
-          onConfirm={() => {
-            removeCompetition(c.id);
+          onConfirm={async () => {
+            const res = await removeCompetition(c.id);
+            if (!res.ok) {
+              setConfirmDel(false);
+              return showToast(res.error);
+            }
             showToast("Competition deleted");
             router.replace("/admin");
           }}

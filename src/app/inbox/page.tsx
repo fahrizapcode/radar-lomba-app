@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { isPast, useStore, visibleInvitations } from "@/lib/store";
 import { type Invitation } from "@/lib/types";
 import { BottomNav } from "@/components/BottomNav";
-import { Avatar, DemoTag, TeamIcon } from "@/components/ui";
+import { Avatar, TeamIcon } from "@/components/ui";
 import { IconCheck, IconChevronRight, IconClose, IconClock, IconTrash } from "@/components/Icons";
 
 export default function InboxPage() {
@@ -24,7 +24,7 @@ function Inbox() {
   if (!me) return null;
 
   // Invitations for competitions whose registration has closed are no longer shown.
-  const invs = visibleInvitations(db, now).filter((i) => {
+  const invs = visibleInvitations(db).filter((i) => {
     const r = db.requests.find((x) => x.id === i.request_id);
     const c = r && db.competitions.find((x) => x.id === r.competition_id);
     return !c || !isPast(c.registration_deadline, now);
@@ -78,11 +78,11 @@ function Inbox() {
                   <span className={`text-[11px] rounded-md px-1.5 py-0.5 mr-1.5 align-[1px] whitespace-nowrap ${inv.type === "invite" ? "bg-lime" : "bg-sand"}`}>{inv.type === "invite" ? "Invite" : "Join request"}</span>
                   {inv.type === "invite" ? (
                     <>
-                      <b>{r.title}</b> {from.is_demo && <DemoTag />} invited you as <b>{inv.roles.join(", ")}</b> for {c.name}
+                      <b>{r.title}</b> invited you as <b>{inv.roles.join(", ")}</b> for {c.name}
                     </>
                   ) : (
                     <>
-                      <b>{from.full_name}</b> {from.is_demo && <DemoTag />} wants to join <b>{r.title}</b> as {inv.roles.join(", ")}
+                      <b>{from.full_name}</b> wants to join <b>{r.title}</b> as {inv.roles.join(", ")}
                     </>
                   )}
                 </span>

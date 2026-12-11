@@ -51,11 +51,11 @@ export default function NewTeam() {
     window.scrollTo({ top: 0 });
   }
 
-  function submit(skipExtras = false) {
+  async function submit(skipExtras = false) {
     if (basicsError()) return setStep(2);
     const link = skipExtras ? "" : groupLink.trim();
     if (link && !GROUP_LINK_RE.test(link)) return setError("Paste a WhatsApp, Telegram or Discord invite link (https://chat.whatsapp.com/..., https://t.me/..., https://discord.gg/...).", "group");
-    const res = createRequest({
+    const res = await createRequest({
       competition_id: c!.id,
       title: title.trim().startsWith("Team") ? title.trim() : `Team ${title.trim()}`,
       icon_id: icon,
@@ -69,7 +69,7 @@ export default function NewTeam() {
     });
     if (!res.ok) return setError(res.error);
     showToast("Team posted. Here are people who fit.");
-    router.replace(`/teams/${res.id}/candidates`);
+    router.replace(`/teams/${res.ok ? res.id : ""}/candidates`);
   }
 
   return (

@@ -7,7 +7,7 @@ import { Field, FormAlert, PrimaryArrowButton, inputCls, textareaCls, useDirty, 
 import { IconClose, IconPlus, IconTrophy } from "@/components/Icons";
 
 /** Shared form for adding or editing a competition (students and admins). */
-export function CompetitionForm({ initial, submitLabel, onSubmit }: { initial?: Competition; submitLabel: string; onSubmit: (c: NewCompetition) => string | null }) {
+export function CompetitionForm({ initial, submitLabel, onSubmit }: { initial?: Competition; submitLabel: string; onSubmit: (c: NewCompetition) => Promise<string | null> }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [organizer, setOrganizer] = useState(initial?.organizer === "Not stated" ? "" : (initial?.organizer ?? ""));
   const [category, setCategory] = useState<string>(initial?.category ?? CATEGORIES[0]);
@@ -21,6 +21,7 @@ export function CompetitionForm({ initial, submitLabel, onSubmit }: { initial?: 
   const [draft, setDraft] = useState("");
   const [poster, setPoster] = useState<string | undefined>(initial?.poster);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
   const { error, nonce, setError, clear } = useFormError();
 
   const values = { name, organizer, category, sub, link, deadline, min, max, rules, rewards, poster };
@@ -44,9 +45,10 @@ export function CompetitionForm({ initial, submitLabel, onSubmit }: { initial?: 
     r.readAsDataURL(f);
   }
 
-  function submit() {
-    if (!canSave) return;
-    const err = onSubmit({
+  async function submit() {
+    if (!canSave || busy) return;
+    setBusy(true);
+    const err = await onSubmit({
       name,
       organizer: organizer.trim() || "Not stated",
       category: category as Competition["category"],
@@ -59,6 +61,7 @@ export function CompetitionForm({ initial, submitLabel, onSubmit }: { initial?: 
       rewards,
       poster,
     });
+    setBusy(false);
     if (err) setError(err);
   }
 
@@ -170,7 +173,7 @@ export function CompetitionForm({ initial, submitLabel, onSubmit }: { initial?: 
       </Field>
       <FormAlert message={error} nonce={nonce} />
       <div className="flex flex-col gap-2">
-        <PrimaryArrowButton onClick={submit} disabled={!canSave}>
+        <PrimaryArrowButton onClick={submit} disabled={!canSave} state={busy ? "loading" : "idle"}>
           {submitLabel}
         </PrimaryArrowButton>
         {!canSave && <span className="text-center text-xs text-muted">Change something above to save.</span>}

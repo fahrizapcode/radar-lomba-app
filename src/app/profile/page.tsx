@@ -14,10 +14,9 @@ import { IconPencil, IconPlus } from "@/components/Icons";
 import { PortfolioList } from "@/components/PortfolioList";
 
 export default function Profile() {
-  const { db, me, updateProfile, resetDemo, signOut, removePortfolio, showToast } = useStore();
+  const { db, me, updateProfile, signOut, removePortfolio, showToast } = useStore();
   const router = useRouter();
   const [signOutOpen, setSignOutOpen] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
   const [editRoles, setEditRoles] = useState(false);
   if (!me) return null;
 
@@ -27,7 +26,7 @@ export default function Profile() {
   const toggleSkill = (s: string) => {
     const next = me.skills.includes(s) ? me.skills.filter((x) => x !== s) : [...me.skills, s];
     if (!next.length) return showToast("Keep at least one skill");
-    updateProfile({ skills: next });
+    void updateProfile({ skills: next }).then((r) => !r.ok && showToast(r.error));
   };
 
   return (
@@ -128,35 +127,20 @@ export default function Profile() {
       </div>
 
       <Link href="/profile/account" className="no-underline text-ink bg-card rounded-2xl px-4 py-3 flex justify-between items-center font-semibold text-sm">
-        Account settings <span className="text-muted font-normal">{me.email ?? "demo account"}</span>
+        Account settings <span className="text-muted font-normal">{me.email ?? ""}</span>
       </Link>
       <button type="button" onClick={() => setSignOutOpen(true)} className="h-12 rounded-2xl bg-ink text-white font-semibold text-sm">
         Sign out
       </button>
 
-      <div className="mt-2 flex flex-col gap-2">
-        <span className="text-xs text-muted">Preview build. Data is stored only in this browser.</span>
-        <button
-          type="button"
-          onClick={() => {
-            if (!confirmReset) return setConfirmReset(true);
-            resetDemo();
-            router.push("/");
-          }}
-          className={`h-12 rounded-2xl font-semibold text-sm ${confirmReset ? "bg-lime-dark text-ink" : "bg-card border-[1.5px] border-sand"}`}
-        >
-          {confirmReset ? "Tap again to reset all demo data" : "Reset demo"}
-        </button>
-      </div>
-
       {signOutOpen && (
         <ConfirmModal
           title="Sign out?"
-          body="You can sign back in anytime. Your data stays in this browser."
+          body="You can sign back in anytime with your email and password."
           confirmLabel="Sign out"
           onCancel={() => setSignOutOpen(false)}
-          onConfirm={() => {
-            signOut();
+          onConfirm={async () => {
+            await signOut();
             router.push("/");
           }}
         />
