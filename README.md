@@ -14,13 +14,13 @@
   <img src="docs/screenshots/overview.png" alt="Radar Lomba screens: welcome, competitions, competition detail, find teammates, invite detail, team page">
 </p>
 
-<p align="center"><sub>Screens from the prototype. Competitions are real (from a verified list); people and teams are demo data.</sub></p>
+<p align="center"><sub>Screens from the prototype. Competitions are real (from a verified list).</sub></p>
 
 Radar Lomba helps undergraduates at one pilot campus (UIN Sunan Gunung Djati Bandung) form teams for a specific competition. A student opens a competition, creates a team with the roles it still needs, sees matching students with clear reasons, sends invites, and the team forms when people accept. Matching is plain rules (roles, commitment hours, goal). There is no AI in the product.
 
 Designed and built by **Mohammad Fahriza Pratama** ([@fahrizapcode](https://github.com/fahrizapcode)).
 
-> **Status: working prototype.** This repository is the **frontend only**. It lists 29 real competitions and runs on demo people and teams stored in the browser (`localStorage`), so the whole flow can be clicked through without a backend. Real sign-in and a database (Supabase) are next on the roadmap. See [Complete vs not yet](#complete-vs-not-yet).
+> **Status: working app on Supabase.** Real accounts (email and password), a Postgres database with row level security, live inbox updates and poster storage. It starts with 29 real competitions and no fake people: every student and team is a real sign-up. See [Set up Supabase](#set-up-supabase) and [Complete vs not yet](#complete-vs-not-yet).
 
 ## At a glance
 
@@ -31,22 +31,22 @@ Designed and built by **Mohammad Fahriza Pratama** ([@fahrizapcode](https://gith
 | **Users** | Undergraduates from any faculty at UIN SGD Bandung (pilot campus). |
 | **Matching** | Roles 60%, commitment hours 20%, goal 20%. Shown as a checklist of reasons, never as a score. |
 | **Research** | 5 student interviews, a chat poll of 12 students, and a prototype test with 16 students from 7 study programmes (28 Nov 2026); 13 of 16 said they would use it. |
-| **Stack** | Next.js 15, React 19, Tailwind CSS 4, TypeScript. Ready to deploy on Vercel. |
+| **Stack** | Next.js 15, React 19, Tailwind CSS 4, TypeScript, Supabase (Postgres, Auth, Realtime, Storage). Deploys on Vercel. |
 | **Design** | All screens in [Figma](https://www.figma.com/design/cJ4ZGLeSTDp19JRq9N5zsO/Radar-Lomba). |
 
 ## Try it in 2 minutes
 
-[Run it locally](#run-it-locally), then open it in a phone-width browser window.
+[Set up Supabase](#set-up-supabase) and [run it locally](#run-it-locally), then open it in a phone-width browser window. Two browsers (or one normal and one private window) let you play both sides of an invite.
 
-1. **Create my profile.** Email and password (demo: nothing is verified), an avatar, your roles, campus, major, entry year, commitment hours per week, goal and WhatsApp. Or tap **I already have an account** to use the ready-made demo account (Asep A.).
+1. **Create my profile.** Email and password, an avatar, your roles, campus, major, entry year, commitment hours per week, goal and WhatsApp. If email confirmation is on, confirm from the email, then sign in.
 2. **Browse competitions.** Search or filter by category. Each card shows the days left, team size, rewards and how many teams are looking for people.
 3. **Create a team** with the centre **+** button, in three short steps: pick the competition; set the name, roles you need, minimum commitment hours and goal; then optional extras (description, up to 3 questions for people who join, and a WhatsApp, Telegram or Discord group link).
-4. **Find teammates.** You see matching students, each with the reasons they fit. Tap **Send invite**. Demo students accept after a few seconds.
-5. **Inbox.** Every invite and join request opens its own page with the team, the person, their answers and a clear status. A demo team invites you shortly after sign-up if your roles fit.
-6. **Join instead.** On a competition, open a team that is looking for people, pick your roles and answer the team's questions. A demo owner replies after about 5 seconds.
-7. **My teams.** The team page shows the registration countdown, members, the team chat link (with the matching WhatsApp, Telegram or Discord icon) and **We're complete** or **Leave team**.
+4. **Find teammates.** You see matching students, each with the reasons they fit. Tap **Send invite**.
+5. **Inbox.** Every invite and join request opens its own page with the team, the person, their answers and a clear status. New invites and answers arrive live, without reloading.
+6. **Join instead.** On a competition, open a team that is looking for people, pick your roles and answer the team's questions. The owner accepts or declines from their inbox.
+7. **My teams.** The team page shows the registration countdown, members, the team chat link (with the matching WhatsApp, Telegram or Discord icon) and **We're complete** or **Leave team**. Teammates see each other's contacts here.
 
-**Profile → Reset demo** starts over. On the sign-in page, **Demo: open admin view** opens the admin pages.
+Admins sign in on the same page and land on `/admin` (see [Make an admin](#make-an-admin)).
 
 ## Screens
 
@@ -77,10 +77,10 @@ Designed and built by **Mohammad Fahriza Pratama** ([@fahrizapcode](https://gith
 - **Profiles** with roles, commitment hours per week, goal, contacts (WhatsApp required, Instagram and LinkedIn optional) and a portfolio where every item needs a proof link.
 - **Account settings** (email, password, contacts, delete account) and confirmation popups for risky actions.
 
-**Admin (demo)**
+**Admin**
 - `/admin` lists competitions with the same cards as Home, in two tabs (**Official** and **Added by students**), with search and flags for hidden and possible duplicate entries.
 - Full CRUD: add an official competition (`/admin/new`), open one to see its details and teams, edit any competition, hide or show it to students, and delete it (its teams are deleted too, after a confirmation).
-- Admins cannot open student pages and students cannot open `/admin`.
+- Admins cannot open student pages and students cannot open `/admin`. The admin role lives in `profiles.role` and can only be set from the Supabase SQL editor.
 
 ## What changed after the user test
 
@@ -94,15 +94,19 @@ The prototype was tested with 16 students on 28 Nov 2026, and these changes ship
 | Hard to see the status of an invite | Every invite and join request has its own page with a clear status |
 | Need non-tech categories and roles | 9 categories and 20 roles, including Islamic studies, Law & policy and Education |
 
-**Roadmap:** real sign-in and database (Supabase), a simple team chat inside the app, and a Bahasa Indonesia option.
+**Roadmap:** a simple team chat inside the app, a Bahasa Indonesia option and push notifications.
 
 ## Rules the app enforces
+
+Every rule below is enforced in the database (constraints, triggers, row level security and the SQL functions in [`supabase/migrations`](supabase/migrations)), not only in the UI. `npm run test:db` checks each one.
 
 - One team per competition, but you can join several competitions.
 - Commitment hours are counted across teams. Each team you are in uses its minimum hours per week from your total. Search and join requests only allow people with enough commitment hours left.
 - A team turns **full** at the competition's maximum size and stops taking requests.
-- Contacts are shown only to people in the same team, never on public lists.
-- Only the team owner can remove members. A removed person cannot request that team again.
+- Contacts are shown only to people in the same team, never on public lists. They sit in their own table that only you and your teammates can read.
+- Only the team owner can remove members. A removed person cannot request that team again, or be invited back.
+- No new teams, invites or join requests after a competition's registration deadline. Accepting an old invite after the deadline fails too.
+- A competition "Added by student" can only be edited by the student who added it (and admins). Students can delete it only while it has no teams. Only admins hide competitions.
 - Empty teams are deleted, and pages that point to a deleted team, competition or account show a "no longer exists" message.
 - The match score is only used to sort candidates. The UI shows reasons, never a number.
 
@@ -128,16 +132,52 @@ score = 0.6 × (needed roles the student has ÷ needed roles)
 
 ## Run it locally
 
-Needs Node.js 20 or newer.
+Needs Node.js 20 or newer and a Supabase project ([Set up Supabase](#set-up-supabase)).
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
-npm run build   # production build
-npm run lint    # type check (tsc --noEmit)
+cp .env.example .env.local   # then fill in the two Supabase values
+npm run dev                  # http://localhost:3000
+npm run build                # production build
+npm run lint                 # type check (tsc --noEmit)
+npm run test:db              # runs the migrations in an in-memory Postgres and checks every rule
 ```
 
-No environment variables are needed; `.env.example` lists the Supabase keys for later. To deploy, import this repository in Vercel (**Add New → Project**) with the default Next.js settings; it then deploys `main` automatically.
+Without the two environment variables the app builds, but shows a "Connect Supabase" screen instead of the pages.
+
+## Set up Supabase
+
+1. **Create a project** at [supabase.com](https://supabase.com) (the free plan is enough). Pick a region close to your users, such as Singapore.
+2. **Create the tables.** Either way works:
+   - **SQL editor (no tools needed):** open **SQL Editor → New query**, paste [`supabase/migrations/20261211000000_schema.sql`](supabase/migrations/20261211000000_schema.sql) and run it. Then do the same with [`20261211000100_seed_competitions.sql`](supabase/migrations/20261211000100_seed_competitions.sql), which adds the 29 real competitions.
+   - **Supabase CLI:** `npx supabase login`, `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push`. It applies every file in `supabase/migrations` in order.
+3. **Copy the keys.** In **Project Settings → API**, copy the Project URL and the anon (or publishable) key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. The app never needs the service role key. Don't put it in `.env.local`, Vercel or the code.
+4. **Set the auth URLs.** In **Authentication → URL Configuration**, set the Site URL to `http://localhost:3000` for now, and add `http://localhost:3000/**` to the Redirect URLs. Confirmation and password reset emails link back here.
+5. **Email confirmation** is on by default (**Authentication → Sign In / Providers → Email → Confirm email**). Leave it on for real use. Supabase's built-in mailer only sends a few emails per hour, so add your own SMTP server (**Authentication → Emails → SMTP Settings**) before inviting many students. For a quick local test you can turn confirmation off.
+
+### Make an admin
+
+Admins only manage the competition list. Create the account in **Authentication → Users → Add user** (tick *Auto Confirm User*), then run this in the SQL editor with that email:
+
+```sql
+insert into public.profiles (id, full_name, role)
+select id, 'Campus Admin', 'admin' from auth.users where email = 'admin@example.com'
+on conflict (id) do update set role = 'admin';
+```
+
+The role can't be changed from the app, so a student can't make themselves an admin.
+
+### Updating the competition list
+
+`src/lib/competitions.ts` is generated by `scripts/import_lomba.py` from the verified sheet. After changing it, run `npm run db:seed-sql` to rebuild the seed migration, then apply it again (SQL editor or `npx supabase db push`). Rows are upserted by id, so running it twice is safe. Admins can also add, edit and hide competitions in `/admin`.
+
+## Deploy to Vercel
+
+1. In Vercel, **Add New → Project** and import this repository. Keep the default Next.js settings.
+2. Under **Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` with the same values as `.env.local`, then deploy.
+3. Back in Supabase **Authentication → URL Configuration**, set the Site URL to your Vercel address (for example `https://radar-lomba.vercel.app`) and add `https://radar-lomba.vercel.app/**` to the Redirect URLs. Keep the localhost entries for development.
+
+Vercel then redeploys `main` on every push. Database changes are not deployed by Vercel: apply new files in `supabase/migrations` yourself (SQL editor or `npx supabase db push`).
 
 ## Project structure
 
@@ -151,37 +191,45 @@ src/
     profile/            profile, edit, account settings, portfolio
     users/              another student's profile
     saved/              saved competitions
-    admin/              demo admin pages
+    admin/              admin pages (competition list)
+    login/, forgot-password/, reset-password/  sign-in and password reset
   components/           bottom nav, icons, competition card, role picker, team questions, shared UI, forms
   lib/
-    types.ts            data shapes, roles and categories (match the planned Supabase tables)
-    competitions.ts     29 real competitions (generated, do not edit by hand)
-    seed.ts             demo people, teams and accounts
-    matching.ts         score, commitment hours left, eligibility rules
+    types.ts            data shapes, roles and categories
+    competitions.ts     29 real competitions (generated, source for the seed migration)
+    matching.ts         score, commitment hours left, eligibility rules (UI side)
     contacts.ts         contact validation and links
-    store.tsx           local demo store; each action maps to one Supabase call later
-scripts/                import_lomba.py turns the verified sheet into competitions.ts
+    supabase.ts         browser Supabase client
+    store.tsx           loads what the user may see, calls the SQL functions, listens to Realtime
+supabase/
+  migrations/           schema, rules, RLS, storage bucket; seed of the 29 competitions
+  tests/                rules.test.mjs: every rule checked against the migrations (npm run test:db)
+scripts/                import_lomba.py (sheet -> competitions.ts), gen_seed_sql.mjs (competitions.ts -> seed migration)
 docs/                   import report, logo, screenshots
 public/                 avatars, team images, illustrations, logo, PWA icons and manifest
 ```
 
-## Connecting Supabase later
+## How the backend works
 
-Replace the actions in `src/lib/store.tsx` (`createProfile`, `createRequest`, `sendInvite`, `sendJoin`, `respond`, `leaveTeam` and the rest) with Supabase queries on tables of the same names. `src/lib/types.ts` already follows that schema. Remove the demo auto-answer timer when real users answer. Row-level security rules replace the checks the demo store does in code.
+- **Tables:** `profiles`, `profile_contacts`, `portfolio_items`, `competitions`, `teams`, `team_members`, `team_kicks`, `requests` (invites and join requests), `notices` and `saved`. In the code, a team is a `TeamRequest` and a row in `requests` is an `Invitation`.
+- **Reads:** the app loads everything the signed-in user may see in one go. Row level security decides what that is: contacts only for teammates, invites only for the sender and receiver, notices and saved competitions only for their owner.
+- **Writes:** profile, portfolio, saved and competition edits are plain table writes checked by RLS. Everything that changes a team (create, invite, join, accept, decline, leave, remove a member) goes through a SQL function (`create_team`, `send_invite`, `send_join`, `respond_request`, `leave_team`, `kick_member`). A trigger on `team_members` checks every join path: deadline, one team per competition, free hours, removed members and the maximum size.
+- **Sign-up:** the onboarding form is sent with `supabase.auth.signUp`, and a trigger on `auth.users` turns it into the profile and contacts rows, so it also works when email confirmation is on.
+- **Realtime:** the app listens to `requests`, `notices`, `teams`, `team_members` and `competitions`, so the inbox and team pages update by themselves.
+- **Posters** go to the public `posters` bucket in Supabase Storage. Each user can only upload into their own folder (max 2 MB, PNG, JPG, WebP or GIF).
 
 ## Complete vs not yet
 
-**Complete in this prototype:** every screen above, real competition data, deadline checks, the multi-competition rules, team questions, form validation, empty and error states, and the PWA manifest and icons.
+**Complete:** every screen above, real competition data, real sign-in with email and password (sign-up, email confirmation, password reset, email and password change, account deletion), real admin accounts (role in the database), a Supabase database, server-side checks for every rule (RLS, constraints, triggers and SQL functions, covered by `npm run test:db`), live inbox updates (Realtime), poster storage (Supabase Storage), deadline checks, the multi-competition rules, team questions, form validation, empty and error states, and the PWA manifest and icons.
 
-**Not yet:** real sign-in and real admin accounts, a database, server-side checks (RLS), in-app team chat, Bahasa Indonesia, poster storage (posters are small images kept in the browser), CSV import of competitions, push notifications, offline caching.
+**Not yet:** in-app team chat, Bahasa Indonesia, CSV import of competitions in the admin pages, push notifications, offline caching.
 
 ## Known limitations
 
-- Data lives in one browser only. Clearing site data resets it.
-- Competitions are real: 29 entries from a list verified on 26 Nov 2026, translated to English, with closed ones hidden (see `docs/import-lomba-report.md`). People, teams and student accounts are fictional and marked "Demo" or "Sample".
-- Competition data is a snapshot. Deadlines are enforced in the app (no new teams or requests after the deadline), but nothing updates automatically.
-- Demo profiles answer automatically after a few seconds so the flow can be shown without a second person.
-- The sign-in and email steps are simulated. Nothing is sent.
+- Competitions are real: 29 entries from a list verified on 26 Nov 2026, translated to English, with closed ones hidden (see `docs/import-lomba-report.md`). Deadlines are enforced, but the list only changes when an admin or student edits it or the seed is re-applied.
+- The app loads all profiles, teams and competitions the user may see at once. That is fine for one campus; a much larger rollout would need paging.
+- Hidden competitions are hidden from student lists, but still readable through the API (teams in them must keep working).
+- Supabase's built-in email sender is rate limited. Use your own SMTP for a real launch.
 
 ## Third-party resources and AI assistance
 
