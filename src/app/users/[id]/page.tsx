@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { freeHours, joinBlocker } from "@/lib/matching";
 import { GOAL_LABEL } from "@/lib/types";
-import { Avatar, BackButton, ContactList, DemoTag, Gone } from "@/components/ui";
+import { Avatar, BackButton, ContactList, Gone } from "@/components/ui";
 import { contactLinks } from "@/lib/contacts";
 import { PortfolioList } from "@/components/PortfolioList";
 
@@ -32,7 +32,7 @@ function Body() {
         <Avatar id={p.avatar_id} size={72} radius={22} alt={p.full_name} />
         <div className="flex-1 flex flex-col gap-0.5 min-w-0">
           <span className="text-lg font-bold">
-            {p.full_name} {p.is_demo && <DemoTag />}
+            {p.full_name}
           </span>
           <span className="text-[13px] text-muted">
             {p.major} · {p.entry_year}
@@ -73,8 +73,8 @@ function Body() {
           ) : canInvite ? (
             <button
               type="button"
-              onClick={() => {
-                const res = sendInvite(r.id, p.id, roles, `Hi ${p.full_name.split(" ")[0]}! We need ${roles.join(" and ")} for our team. We aim for ${GOAL_LABEL[r.goal]}, about ${r.min_hours_per_week} h/week.`);
+              onClick={async () => {
+                const res = await sendInvite(r.id, p.id, roles, `Hi ${p.full_name.split(" ")[0]}! We need ${roles.join(" and ")} for our team. We aim for ${GOAL_LABEL[r.goal]}, about ${r.min_hours_per_week} h/week.`);
                 showToast(res.ok ? `Invite sent to ${p.full_name}` : res.error);
               }}
               className="w-full h-14 rounded-[18px] bg-ink text-white font-bold"

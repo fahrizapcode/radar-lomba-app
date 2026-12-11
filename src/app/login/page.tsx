@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { BackButton, Field, FormAlert, PasswordInput, PrimaryArrowButton, inputCls, useFormError, useSubmitState } from "@/components/ui";
-import { IconInfo } from "@/components/Icons";
 
 export default function Login() {
-  const { createProfile, signInAdmin, showToast } = useStore();
+  const { signIn, showToast } = useStore();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,28 +21,15 @@ export default function Login() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("That email doesn't look right.", "email");
     if (password.length < 6) return setError("Password needs at least 6 characters.", "password");
     clear();
-    // Frontend-only build: sign-in opens a ready-made demo account.
-    const ok = await sending.run(() => {
-      createProfile({
-      full_name: "Asep A.",
-      avatar_id: 9,
-      major: "Informatics",
-      campus: "UIN Sunan Gunung Djati Bandung",
-      entry_year: 2023,
-      skills: ["Software dev", "Design"],
-      email: email.trim(),
-      bio: "React, Tailwind and Figma.",
-      commitment_hours_per_week: 10,
-      commitment_goal: "finalist",
-      whatsapp: "081234567890",
-      instagram: "asep.a",
-      password,
-      data_consent: true,
-      });
-    });
+    let admin = false;
+    const ok = await sending.run(async () => {
+      const res = await signIn(email.trim(), password);
+      if (res.ok) admin = !!res.admin;
+      return res;
+    }, setError);
     if (!ok) return;
-    showToast("Signed in to the demo account");
-    router.push("/competitions");
+    showToast("Signed in");
+    router.push(admin ? "/admin" : "/competitions");
   }
 
   return (
@@ -61,26 +47,14 @@ export default function Login() {
           <PasswordInput name="password" invalid={!!invalid("password")} value={password} onChange={setPassword} />
         </Field>
         <FormAlert message={error} nonce={nonce} />
-        <div className="bg-card rounded-2xl p-3.5 flex gap-2.5 items-start">
-          <IconInfo size={18} className="shrink-0 mt-px" />
-          <span className="text-[13px] leading-[1.45] text-muted">Preview build: any email and password open a demo account. Real sign-in comes with the Supabase backend.</span>
-        </div>
         <div className="mt-auto flex flex-col gap-3">
           <Link href="/forgot-password" className="text-center text-sm underline">Forgot password?</Link>
           <PrimaryArrowButton type="submit" state={sending.state} doneLabel="Signed in">
             Sign in
           </PrimaryArrowButton>
-          <button
-            type="button"
-            onClick={() => {
-              signInAdmin();
-              showToast("Signed in as admin");
-              router.push("/admin");
-            }}
-            className="text-center text-sm underline"
-          >
-            Demo: open admin view
-          </button>
+          <Link href="/onboarding" className="text-center text-sm underline">
+            New here? Create my profile
+          </Link>
         </div>
       </form>
     </main>
