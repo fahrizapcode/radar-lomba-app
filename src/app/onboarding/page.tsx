@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RolePicker } from "@/components/RolePicker";
@@ -11,8 +12,12 @@ import { IconBack, IconCheck } from "@/components/Icons";
 
 export default function Onboarding() {
   const router = useRouter();
-  const { createProfile, showToast } = useStore();
-  const [step, setStep] = useState(1);
+  const { authUser, createProfile, signUp, showToast } = useStore();
+  // Signed in without a profile yet (e.g. after confirming the email on another
+  // device, or an account made in the dashboard): skip the email step.
+  const firstStep = authUser ? 2 : 1;
+  const [step, setStep] = useState(firstStep);
+  const [confirmSentTo, setConfirmSentTo] = useState<string | null>(null);
   const [dir, setDir] = useState<"next" | "back">("next");
   const { error, nonce, setError, clear, invalid } = useFormError();
   const submit = useSubmitState();
@@ -61,8 +66,7 @@ export default function Onboarding() {
       if (!isValidLinkedin(linkedin)) return setError("Paste your LinkedIn profile link or username.", "linkedin");
       if (!consent) return setError("Tick the consent box so teams can find you.", "consent");
       clear();
-      const ok = await submit.run(() => {
-        createProfile({
+      const profile = {
         full_name: name.trim(),
         avatar_id: avatar,
         major: major.trim(),
@@ -75,18 +79,39 @@ export default function Onboarding() {
         whatsapp: whatsapp.trim(),
         instagram: instagram.trim() ? cleanHandle(instagram) : undefined,
         linkedin: linkedin.trim() || undefined,
-        password,
         data_consent: consent,
-        email: email.trim(),
-        });
-      });
-      if (ok) {
-        showToast("Profile created");
-        router.push("/competitions");
-      }
+      };
+      let needsConfirm = false;
+      const ok = await submit.run(async () => {
+        if (authUser) return createProfile(profile);
+        const res = await signUp(email.trim(), password, profile);
+        if (res.ok && res.needsConfirm) needsConfirm = true;
+        return res;
+      }, setError);
+      if (!ok) return;
+      if (needsConfirm) return setConfirmSentTo(email.trim());
+      showToast("Profile created");
+      router.push("/competitions");
       return;
     }
     go(step + 1);
+  }
+
+  if (confirmSentTo) {
+    return (
+      <main className="min-h-dvh px-5 pt-7 pb-8 flex flex-col gap-4 items-center text-center">
+        <span className="mt-16 w-20 h-20 rounded-[28px] bg-lime flex items-center justify-center">
+          <IconCheck size={36} color="#1E1E1E" />
+        </span>
+        <h1 className="m-0 text-[26px] font-extrabold">Check your email</h1>
+        <p className="m-0 text-[15px] text-muted leading-normal">
+          We sent a confirmation link to <b className="text-ink">{confirmSentTo}</b>. Open it to activate your account. Your profile is already saved.
+        </p>
+        <Link href="/login" className="mt-auto w-full h-14 rounded-[18px] bg-ink text-white no-underline flex items-center justify-center font-bold">
+          I confirmed it, sign me in
+        </Link>
+      </main>
+    );
   }
 
   const toggleSkill = (s: string) => setSkills((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
@@ -97,7 +122,7 @@ export default function Onboarding() {
         <button
           type="button"
           aria-label="Back"
-          onClick={() => (step === 1 ? router.push("/") : go(step - 1))}
+          onClick={() => (step === firstStep ? router.push("/") : go(step - 1))}
           className="group w-11 h-11 rounded-[14px] bg-card flex items-center justify-center"
         >
           <IconBack className="transition-transform duration-200 group-hover:-translate-x-0.5" />
@@ -120,7 +145,7 @@ export default function Onboarding() {
         <>
           <div className="flex flex-col gap-1.5">
             <h1 className="m-0 text-[28px] font-extrabold">Create your account</h1>
-            <p className="m-0 text-[15px] leading-normal text-muted">Use your campus email. Preview build: email confirmation is skipped.</p>
+            <p className="m-0 text-[15px] leading-normal text-muted">Use your campus email. You&apos;ll sign in with it and this password.</p>
           </div>
           <Field label="Email">
             <input name="email" aria-invalid={invalid("email")} type="email" maxLength={MAX.email} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@student.uinsgd.ac.id" autoComplete="email" className={inputCls} />
