@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { candidatesFor, explain, joinBlocker, type Match } from "@/lib/matching";
 import { GOAL_LABEL } from "@/lib/types";
-import { Avatar, BackButton, CheckRow, DemoTag, Gone, SectionTitle } from "@/components/ui";
+import { Avatar, BackButton, CheckRow, Gone, SectionTitle } from "@/components/ui";
 import { IconClose, IconSearch } from "@/components/Icons";
 
 export default function Candidates() {
@@ -37,9 +37,9 @@ export default function Candidates() {
 
   const invitedIds = new Set(db.invitations.filter((i) => i.request_id === r.id && i.type === "invite" && i.status === "pending").map((i) => i.to_id));
 
-  function invite(m: Match) {
+  async function invite(m: Match) {
     const roles = m.matchedRoles.length ? m.matchedRoles : m.profile.skills.slice(0, 1);
-    const res = sendInvite(
+    const res = await sendInvite(
       r!.id,
       m.profile.id,
       roles,
@@ -137,7 +137,7 @@ export default function Candidates() {
               <Avatar id={m.profile.avatar_id} alt={m.profile.full_name} />
               <div className="flex-1 flex flex-col gap-0.5 min-w-0">
                 <span className="font-semibold text-[15px]">
-                  {m.profile.full_name} {m.profile.is_demo && <DemoTag />}
+                  {m.profile.full_name}
                 </span>
                 <span className="text-xs text-muted">
                   {m.matchedRoles.length}/{r.needed_roles.length} roles · {m.free} h/week free · {GOAL_LABEL[m.profile.commitment_goal]}
@@ -153,7 +153,7 @@ export default function Candidates() {
               <Avatar id={m.profile.avatar_id} size={52} radius={16} alt={m.profile.full_name} />
               <div className="flex-1 flex flex-col gap-0.5 min-w-0">
                 <span className="font-semibold text-base">
-                  {m.profile.full_name} {m.profile.is_demo && <DemoTag light />}
+                  {m.profile.full_name}
                 </span>
                 <span className="text-xs">
                   {m.profile.major} · {m.profile.entry_year}

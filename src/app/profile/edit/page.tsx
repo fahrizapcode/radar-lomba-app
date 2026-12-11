@@ -25,7 +25,7 @@ export default function EditProfile() {
     if (!major.trim()) return setError("Add your major.", "major");
     if (!Number.isInteger(year) || year < 2018 || year > 2026) return setError("Entry year must be between 2018 and 2026.", "year");
     clear();
-    if (await submit.run(() => updateProfile({ avatar_id: avatar, full_name: name.trim(), campus: campus.trim(), major: major.trim(), entry_year: year }))) {
+    if (await submit.run(() => updateProfile({ avatar_id: avatar, full_name: name.trim(), campus: campus.trim(), major: major.trim(), entry_year: year }), setError)) {
       showToast("Profile updated");
       router.push("/profile");
     }

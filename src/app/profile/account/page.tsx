@@ -8,7 +8,7 @@ import { cleanHandle, isValidInstagram, isValidLinkedin, isValidWhatsapp } from 
 import { BackButton, ConfirmModal, Field, FormAlert, PasswordInput, PrimaryArrowButton, inputCls, useFormError, useSubmitState } from "@/components/ui";
 
 export default function Account() {
-  const { me, updateProfile, deleteAccount, showToast } = useStore();
+  const { me, updateAccount, deleteAccount, showToast } = useStore();
   const router = useRouter();
   const [email, setEmail] = useState(me?.email ?? "");
   const [whatsapp, setWhatsapp] = useState(me?.whatsapp ?? "");
@@ -43,20 +43,22 @@ export default function Account() {
       if (pw !== pw2) return setError("New passwords don't match.", "pw2");
     }
     if (!current) return setError("Enter your current password to confirm these changes.", "current");
-    // Demo: accounts created before passwords were stored accept any 6+ characters once.
-    if (me!.password ? current !== me!.password : current.length < 6) return setError("Current password is wrong.", "current");
     clear();
-    const ok = await submit.run(() =>
-      updateProfile({
-        email: email.trim(),
-        whatsapp: whatsapp.trim(),
-        instagram: instagram.trim() ? cleanHandle(instagram) : undefined,
-        linkedin: linkedin.trim() || undefined,
-        password: changed.password ? pw : (me!.password ?? current),
-      }),
-    );
+    let emailPending = false;
+    const ok = await submit.run(async () => {
+      const res = await updateAccount({
+        current,
+        email: changed.email ? email.trim() : undefined,
+        password: changed.password ? pw : undefined,
+        ...(changed.whatsapp || changed.instagram || changed.linkedin
+          ? { whatsapp: whatsapp.trim(), instagram: instagram.trim() ? cleanHandle(instagram) : undefined, linkedin: linkedin.trim() || undefined }
+          : {}),
+      });
+      if (res.ok) emailPending = !!res.emailPending;
+      return res;
+    }, (msg) => setError(msg, /current password/i.test(msg) ? "current" : undefined));
     if (ok) {
-      showToast("Account updated");
+      showToast(emailPending ? "Saved. Confirm the new email from the link we sent." : "Account updated");
       router.push("/profile");
     }
   }
@@ -120,12 +122,17 @@ export default function Account() {
       {del && (
         <ConfirmModal
           title="Delete your account?"
-          body="Your profile, team memberships and invitations are removed from this browser. Teams you were alone in are deleted too. This can't be undone."
+          body="Your account, profile, team memberships and invitations are deleted. Teams you owned pass to the longest-standing member; teams you were alone in are deleted. This can't be undone."
           confirmLabel="Delete"
           danger
           onCancel={() => setDel(false)}
-          onConfirm={() => {
-            deleteAccount();
+          onConfirm={async () => {
+            const res = await deleteAccount();
+            if (!res.ok) {
+              setDel(false);
+              return showToast(res.error);
+            }
+            showToast("Account deleted");
             router.push("/");
           }}
         />

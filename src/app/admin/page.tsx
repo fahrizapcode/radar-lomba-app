@@ -28,8 +28,8 @@ export default function ManageCompetitions() {
         <img src="/logo/radar-lomba-logo.png" alt="Radar Lomba" className="h-[34px] w-auto" />
         <button
           type="button"
-          onClick={() => {
-            signOut();
+          onClick={async () => {
+            await signOut();
             router.push("/");
           }}
           className="h-11 px-4 rounded-[14px] bg-card text-sm font-semibold"

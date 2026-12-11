@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { isPast, useStore } from "@/lib/store";
 import { joinBlocker } from "@/lib/matching";
 import { GOAL_LABEL } from "@/lib/types";
-import { BackButton, DemoTag, Gone, TeamIcon } from "@/components/ui";
+import { BackButton, Gone, TeamIcon } from "@/components/ui";
 
 export default function AllTeams() {
   const { id } = useParams<{ id: string }>();
@@ -34,7 +34,7 @@ export default function AllTeams() {
               <TeamIcon id={r.icon_id} alt={r.title} />
               <div className="flex-1 flex flex-col min-w-0">
                 <span className="font-semibold text-[15px]">
-                  {r.title} {owner?.is_demo && <DemoTag />}
+                  {r.title}
                 </span>
                 <span className="text-xs text-muted">
                   {count} of {c.max_team_size} members · goal: {GOAL_LABEL[r.goal]}

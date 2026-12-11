@@ -16,8 +16,8 @@ export default function AdminNew() {
       </div>
       <CompetitionForm
         submitLabel="Add competition"
-        onSubmit={(c) => {
-          const r = addCompetition(c);
+        onSubmit={async (c) => {
+          const r = await addCompetition(c);
           if (!r.ok) return r.error;
           showToast("Competition added");
           router.replace("/admin");

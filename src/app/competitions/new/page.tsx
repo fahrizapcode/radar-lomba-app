@@ -24,8 +24,8 @@ export default function NewCompetition() {
       <p className="m-0 text-[13px] text-muted leading-normal">It is usable right away and shows as &ldquo;Added by a student&rdquo;. A campus admin can hide it if it&apos;s a duplicate or wrong.</p>
       <CompetitionForm
         submitLabel="Add and create my team"
-        onSubmit={(c) => {
-          const r = addCompetition(c);
+        onSubmit={async (c) => {
+          const r = await addCompetition(c);
           if (!r.ok) return r.error;
           showToast("Competition added. Now set up your team.");
           router.replace(`/competitions/${r.id}/new-team`);

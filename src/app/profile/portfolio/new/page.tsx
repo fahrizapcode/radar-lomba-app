@@ -29,21 +29,22 @@ export default function NewPortfolio() {
         ))}
       </div>
       <Field label="Title">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Finalist, Campus Hack 2025" className={inputCls} />
+        <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Finalist, Campus Hack 2025" className={inputCls} />
       </Field>
       <Field label="Year">
         <input type="number" min={2015} max={2027} value={year} onChange={(e) => setYear(Number(e.target.value))} className={inputCls} />
       </Field>
       <Field label="Proof link" hint="Certificate, repo, article or any page that shows it.">
-        <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" inputMode="url" className={inputCls} />
+        <input value={link} maxLength={200} onChange={(e) => setLink(e.target.value)} placeholder="https://" inputMode="url" className={inputCls} />
       </Field>
       <FormAlert message={error} nonce={nonce} />
       <div className="mt-auto">
         <PrimaryArrowButton
-          onClick={() => {
+          onClick={async () => {
             if (title.trim().length < 3) return setError("Add a title.");
             if (!/^https?:\/\//.test(link.trim())) return setError("Add a proof link (starting with https://).");
-            addPortfolio({ type, title: title.trim(), year, link: link.trim() });
+            const res = await addPortfolio({ type, title: title.trim(), year, link: link.trim() });
+            if (!res.ok) return setError(res.error);
             showToast("Added to portfolio");
             router.push("/profile");
           }}
